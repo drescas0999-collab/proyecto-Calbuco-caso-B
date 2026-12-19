@@ -1,0 +1,3 @@
+# Seguimiento de un documento pendiente
+
+Cuando un documento queda Pendiente, se registra la fecha del aviso a Finanzas. Si pasan 24 horas sin decisión, se envía un recordatorio a la Jefatura de Finanzas y se repite cada 24 horas mientras siga pendiente; cada recordatorio queda registrado con su fecha. Si llega otro correo sobre el mismo folio y proveedor, se vincula al registro existente y no se abre otro pendiente. Ante una consulta de estado, se informa solo lo que consta en el registro: estado, fecha de aviso, recordatorios enviados y, si existe, la decisión con su responsable y fecha. El pendiente se cierra cuando Finanzas registra Aprobada o Rechazada.

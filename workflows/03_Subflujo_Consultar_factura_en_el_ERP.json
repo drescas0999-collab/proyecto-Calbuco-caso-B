@@ -1,0 +1,141 @@
+{
+  "name": "Calbuco Caso B - Subflujo Consultar factura en el ERP",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "folio"
+            }
+          ]
+        }
+      },
+      "id": "9d13ab19-86a9-47b6-b7c4-7890c95728c1",
+      "name": "Cuando lo llama el agente",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://api-lab:8080/api/v1/facturas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.pagina >= $response.body.total_paginas }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "id": "e46db25e-d81f-4e11-b93e-8f0b07b6dfaa",
+      "name": "Leer facturas del ERP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FeXF3JGPVJm2bPYw",
+          "name": "Calbuco ERP API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Busca el folio en todas las páginas que devolvió el ERP simulado del laboratorio.\nconst pedido = $('Cuando lo llama el agente').first().json;\nconst folio = String(pedido.folio ?? '').toUpperCase().match(/F-\\d+/)?.[0];\nif (!folio) {\n  return [{ json: { encontrado: false, motivo: 'No se indicó un folio con formato F-####' } }];\n}\nconst facturas = $input.all().flatMap((item) => item.json.datos ?? []);\nconst factura = facturas.find((f) => f.id === folio);\nif (!factura) {\n  return [{ json: { encontrado: false, folio, motivo: 'El folio no está en el ERP simulado' } }];\n}\nreturn [{\n  json: { encontrado: true, fuente: 'ERP simulado del laboratorio', folio: factura.id,\n          proveedor: factura.proveedor, monto: factura.monto, estado: factura.estado },\n}];\n"
+      },
+      "id": "9ee3b3c6-0eb6-40c5-af81-5330b937d5dd",
+      "name": "Buscar el folio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Subflujo Consultar factura en el ERP\nHerramienta del agente. Recibe el folio, recorre las páginas de `/api/v1/facturas` del ERP simulado y devuelve el proveedor, el monto y el estado.\nLa clave del ERP está en la credencial «Calbuco ERP API Key», no en el código.",
+        "height": 180,
+        "width": 760,
+        "color": 7
+      },
+      "id": "2b56ae13-deb7-4394-933b-3daf5df48a63",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cuando lo llama el agente": {
+      "main": [
+        [
+          {
+            "node": "Leer facturas del ERP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer facturas del ERP": {
+      "main": [
+        [
+          {
+            "node": "Buscar el folio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "vG8rIMBetDMNSLc2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "mEXQFkPPZXN1pNm2",
+  "tags": []
+}

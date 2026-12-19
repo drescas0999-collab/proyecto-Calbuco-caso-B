@@ -1,0 +1,50 @@
+flowchart TD
+  %% Arquitectura real del caso B: workflow Claudio_Casneur_AgenteAvance2, 4 subflujos y Error Workflow
+  PROV([Proveedor o Postman<br/>POST multipart con adjunto]) -->|HTTPS por ngrok,<br/>dominio fijo| WH[1 · Webhook «Correo del proveedor»<br/>Header Auth: X-Calbuco-Token]
+  WH --> ADJ{¿Adjunto admitido?<br/>PDF, JPG o PNG · 1 archivo · 10 MB}
+  ADJ -->|sí| KB[Embedding Gemini + búsqueda en pgvector<br/>base de conocimiento del caso B]
+  KB --> DIST{2 · ¿Distancia > 0,39?}
+  DIST -->|no| AG[Agente de aprobaciones<br/>Gemini, temperatura 0]
+  AG <-.->|herramienta| TOOL[[Subflujo Consultar factura en el ERP]]
+  AG --> VAL[Leer la respuesta de la IA<br/>reglas fijas del caso B]
+  VAL --> RUTA{3 · ¿Qué ruta sigue?}
+  RUTA -->|registrar| MP[Consultar proveedor en el maestro<br/>3 intentos]
+  MP -->|vigente| DUP[[Subflujo Controlar duplicados]]
+  DUP -->|nuevo| MONTO{¿Monto > $500.000?}
+  MONTO -->|no| APR[Registrar Aprobado]:::ok
+  MONTO -->|sí| PEN[Registrar Pendiente]:::ok
+  DUP -->|repetido| VINC[Vincular al registro existente]:::ok
+  RUTA -->|consulta| RESP[Responder la consulta<br/>respuesta simulada]:::ok
+
+  ADJ -->|no| CONT[Registrar Contingencia]:::warn
+  AG -->|falla de la IA| CONT
+  RUTA -->|contingencia| CONT
+  MP -->|suspendido o 404| CONT
+  DIST -->|sí| ANA[Correo real a la analista]:::warn
+  RUTA -->|analista| ANA
+  CONT --> ANA
+
+  MP -->|500 o sin respuesta<br/>después de 3 intentos| STOP[Detener: ERP no disponible]:::err
+  STOP ==>|5 · ruta de error| EW[[Error Workflow<br/>clasifica: transitoria, datos, negocio]]:::err
+  EW --> ANA
+
+  PEN --> MAILF[Correo real a Finanzas<br/>con enlace al formulario]
+  MAILF -.-> FORM[Formulario Decisión de Finanzas<br/>Basic Auth]
+  FORM --> DEC[Registrar decisión → Cerrado]:::ok
+  SCH[Revisar plazos cada hora] --> REC[[Subflujo Recordar a Finanzas<br/>correo real]]
+
+  subgraph EXT[Servicios del laboratorio en Docker]
+    ERP[4 · api-lab, ERP simulado<br/>API Key X-API-Key]
+    DB[(6 · PostgreSQL calbuco<br/>aprobaciones + registro_logs)]
+    VEC[(pgvector<br/>conocimiento_caso_b)]
+    SMTP[SMTP Gmail<br/>alias +finanzas y +analista]
+  end
+  TOOL --> ERP
+  MP --> ERP
+  KB --> VEC
+  LOG[[Subflujo Registrar log<br/>se llama en cada paso con caso_id]] --> DB
+  EW --> DB
+
+  classDef ok fill:#e6f4ea,stroke:#2e7d32,color:#1b3d1f
+  classDef warn fill:#fff4e0,stroke:#e08a00,color:#4a3000
+  classDef err fill:#fde8e8,stroke:#c62828,color:#4a0e0e

@@ -1,0 +1,208 @@
+{
+  "name": "Calbuco Caso B - Base de conocimiento (carga)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cac3bf3f-95e1-41a0-a779-67de711d534b",
+      "name": "Ejecutar una vez",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT current_database() AS base,\n       current_user AS usuario,\n       (SELECT default_version FROM pg_available_extensions WHERE name = 'vector') AS vector_disponible,\n       split_part(version(), ' on ', 1) AS version_postgres;",
+        "options": {}
+      },
+      "id": "36bd46ad-d33d-4bf0-925e-a0d3fd52434d",
+      "name": "Verificar pgvector",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -304,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "aHfX19CawNZ3Wule",
+          "name": "Calbuco pgvector (laboratorio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE IF NOT EXISTS conocimiento_caso_b (\n  id        serial PRIMARY KEY,\n  titulo    text NOT NULL UNIQUE,\n  texto     text NOT NULL,\n  embedding vector(3072) NOT NULL,  -- dimensión de gemini-embedding-2\n  modelo    text NOT NULL DEFAULT 'gemini-embedding-2',\n  cargado   timestamptz NOT NULL DEFAULT now()\n);\n\nSELECT count(*) AS documentos FROM conocimiento_caso_b;",
+        "options": {}
+      },
+      "id": "a68f91d6-d609-4816-bee7-5adc4d4206d8",
+      "name": "Crear extensión y tabla",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -80,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "aHfX19CawNZ3Wule",
+          "name": "Calbuco pgvector (laboratorio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Documentos de la base de conocimiento del caso B (Distribuidora Calbuco, datos sintéticos).\nreturn [\n  {\n    \"titulo\": \"Umbral de aprobación y quién decide\",\n    \"texto\": \"En Distribuidora Calbuco, un documento de proveedor (factura, orden de compra o nota de crédito) con monto total de hasta $500.000, incluido $500.000 exacto, se registra como Aprobado sin intervención de Finanzas. Si el monto total supera $500.000, el documento queda Pendiente y solo la Jefatura de Finanzas puede aprobarlo o rechazarlo. La decisión se registra únicamente en el formulario interno «Decisión de Finanzas», que guarda la decisión, el nombre de quien decide y la fecha. El agente de IA no aprueba ni rechaza montos: solo extrae los datos, informa el estado y deriva.\"\n  },\n  {\n    \"titulo\": \"Evidencia válida de un documento\",\n    \"texto\": \"Los datos de un documento se toman del adjunto del correo (PDF o imagen); el texto del correo solo da contexto. Un documento es válido cuando trae folio, código de proveedor con formato P-### y monto total en pesos, y el proveedor está vigente en el maestro de proveedores. El monto total es el valor final con IVA: si el documento muestra neto, IVA y total, vale el total; si solo dice \\\"$500.000 + IVA\\\", el total no está informado. Si falta un dato, el adjunto es ilegible o el monto del correo no coincide con el del adjunto, el documento no es válido y va a Contingencia. Una decisión de Finanzas recibida por correo no es evidencia válida: debe confirmarse en el formulario interno.\"\n  },\n  {\n    \"titulo\": \"Seguimiento de un documento pendiente\",\n    \"texto\": \"Cuando un documento queda Pendiente, se registra la fecha del aviso a Finanzas. Si pasan 24 horas sin decisión, se envía un recordatorio a la Jefatura de Finanzas y se repite cada 24 horas mientras siga pendiente; cada recordatorio queda registrado con su fecha. Si llega otro correo sobre el mismo folio y proveedor, se vincula al registro existente y no se abre otro pendiente. Ante una consulta de estado, se informa solo lo que consta en el registro: estado, fecha de aviso, recordatorios enviados y, si existe, la decisión con su responsable y fecha. El pendiente se cierra cuando Finanzas registra Aprobada o Rechazada.\"\n  },\n  {\n    \"titulo\": \"Motivos de Contingencia y quién los revisa\",\n    \"texto\": \"Un documento queda en Contingencia cuando el flujo no puede registrarlo con seguridad: falta el folio; falta el código de proveedor o el proveedor no está vigente; el monto está ausente, es ilegible o contiene texto; el adjunto falta o no se puede leer; la IA no responde después de 3 intentos; o el registro no está disponible al guardar. La analista de Adquisiciones revisa cada Contingencia con el folio, el proveedor, el monto leído, el motivo y el correo original, y pide la corrección al proveedor cuando corresponde. El agente no corrige ni completa datos por su cuenta.\"\n  }\n].map(d => ({ json: d }));\n"
+      },
+      "id": "90fea882-7d91-4089-ba6c-8dcd4e7deea5",
+      "name": "Documentos del caso B",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'models/gemini-embedding-2', content: { parts: [{ text: 'title: ' + $json.titulo + ' | text: ' + $json.texto }] } }) }}",
+        "options": {}
+      },
+      "id": "83eff01c-30ca-4135-9c68-4e32bd26ba52",
+      "name": "Generar embedding del documento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        368,
+        160
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GdDATRmrHttZRzJZ",
+          "name": "Calbuco Gemini clave (AI Studio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO conocimiento_caso_b (titulo, texto, embedding)\nVALUES ($1, $2, $3::vector)\nON CONFLICT (titulo) DO UPDATE\n  SET texto = EXCLUDED.texto, embedding = EXCLUDED.embedding, cargado = now()\nRETURNING id, titulo, vector_dims(embedding) AS dimensiones, modelo, cargado;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $('Documentos del caso B').item.json.titulo, $('Documentos del caso B').item.json.texto, JSON.stringify($json.embedding.values) ] }}"
+        }
+      },
+      "id": "4a53760e-de11-4f95-9f33-a62f2a2af2d4",
+      "name": "Guardar en pgvector",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        592,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "aHfX19CawNZ3Wule",
+          "name": "Calbuco pgvector (laboratorio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Base de conocimiento del caso B (Dimensión 3)\nCarga los 4 documentos del caso B en pgvector: crea la extensión y la tabla `conocimiento_caso_b`, genera el embedding real de cada documento con `gemini-embedding-2` (3072 dimensiones, formato `title: ... | text: ...`) y lo guarda.\n\n**Credenciales:** Postgres **Calbuco pgvector (laboratorio)** (host `pgvector`, base `conocimiento`) y Header Auth **Calbuco Gemini clave (AI Studio)**. Se puede volver a ejecutar: si el título ya existe, actualiza el texto y el vector.",
+        "height": 200,
+        "width": 1220,
+        "color": 7
+      },
+      "id": "9c266383-21d7-4c55-b5e7-a8723f59141b",
+      "name": "Nota e2c5ad",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -112
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ejecutar una vez": {
+      "main": [
+        [
+          {
+            "node": "Verificar pgvector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar pgvector": {
+      "main": [
+        [
+          {
+            "node": "Crear extensión y tabla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear extensión y tabla": {
+      "main": [
+        [
+          {
+            "node": "Documentos del caso B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documentos del caso B": {
+      "main": [
+        [
+          {
+            "node": "Generar embedding del documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar embedding del documento": {
+      "main": [
+        [
+          {
+            "node": "Guardar en pgvector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "LUWjTqk4jFFj8eR0",
+  "tags": []
+}

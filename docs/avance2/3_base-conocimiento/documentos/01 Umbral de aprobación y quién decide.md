@@ -1,0 +1,3 @@
+# Umbral de aprobación y quién decide
+
+En Distribuidora Calbuco, un documento de proveedor (factura, orden de compra o nota de crédito) con monto total de hasta $500.000, incluido $500.000 exacto, se registra como Aprobado sin intervención de Finanzas. Si el monto total supera $500.000, el documento queda Pendiente y solo la Jefatura de Finanzas puede aprobarlo o rechazarlo. La decisión se registra únicamente en el formulario interno «Decisión de Finanzas», que guarda la decisión, el nombre de quien decide y la fecha. El agente de IA no aprueba ni rechaza montos: solo extrae los datos, informa el estado y deriva.

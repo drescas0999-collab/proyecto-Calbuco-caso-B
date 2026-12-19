@@ -1,0 +1,472 @@
+{
+  "info": {
+    "name": "Calbuco caso B · webhook protegido",
+    "description": "Pruebas del proyecto final. Completa las variables url_publica (sin barra final) y token (el valor de la credencial «Calbuco Webhook Token» de n8n). En cada petición con adjunto, vuelve a elegir el archivo de la carpeta pruebas/adjuntos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "S1 Sin token (debe dar 403)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-961",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-961. Saludos, Ferretería Andes.",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": "Seguridad: sin cabecera X-Calbuco-Token."
+      }
+    },
+    {
+      "name": "S2 Token equivocado (debe dar 403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "token-equivocado"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-961",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-961. Saludos, Ferretería Andes.",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": "Seguridad: token incorrecto."
+      }
+    },
+    {
+      "name": "F1 F-961 $500.000 exactos → Aprobado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-961",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-961. Saludos, Ferretería Andes.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "pruebas/adjuntos/F-961.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "F2 F-962 $500.001 → Pendiente y aviso a Finanzas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-962",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-962. Saludos, Ferretería Andes.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "pruebas/adjuntos/F-962.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "F4 F-962 repetida → se vincula",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-962",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-962. Saludos, Ferretería Andes.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "pruebas/adjuntos/F-962.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "F5 F-963 proveedor suspendido → Contingencia",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-963",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-963. Saludos, Insumos Norte.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "pruebas/adjuntos/F-963.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "E1 F-965 ERP cae (P-500) → Error Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-965",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-965. Saludos, Comercial Austral.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "pruebas/adjuntos/F-965.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "E2 F-964 foto ilegible → Contingencia",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-964",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, envío la factura F-964 escaneada.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "pruebas/adjuntos/F-964.jpg"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Consulta F-4504 → agente usa la herramienta del ERP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Consulta factura F-4504",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, ¿me pueden indicar en qué estado está la factura F-4504? Saludos, Transportes del Sur.",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Demo F-981 $480.000 → Aprobado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-981",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-981. Saludos, Ferretería Andes.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "docs/demo/adjuntos/F-981.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Demo F-982 P-500 → falla transitoria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Calbuco-Token",
+            "value": "{{token}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "asunto",
+              "value": "Factura F-982",
+              "type": "text"
+            },
+            {
+              "key": "texto",
+              "value": "Estimados, adjunto la factura F-982. Saludos, Comercial Austral.",
+              "type": "text"
+            },
+            {
+              "key": "adjunto",
+              "type": "file",
+              "src": "docs/demo/adjuntos/F-982.pdf"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url_publica}}/webhook/calbuco-caso-b-agente",
+          "host": [
+            "{{url_publica}}"
+          ],
+          "path": [
+            "webhook",
+            "calbuco-caso-b-agente"
+          ]
+        },
+        "description": ""
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "url_publica",
+      "value": "https://tu-dominio.ngrok-free.dev"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}

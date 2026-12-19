@@ -1,0 +1,3 @@
+# Motivos de Contingencia y quién los revisa
+
+Un documento queda en Contingencia cuando el flujo no puede registrarlo con seguridad: falta el folio; falta el código de proveedor o el proveedor no está vigente; el monto está ausente, es ilegible o contiene texto; el adjunto falta o no se puede leer; la IA no responde después de 3 intentos; o el registro no está disponible al guardar. La analista de Adquisiciones revisa cada Contingencia con el folio, el proveedor, el monto leído, el motivo y el correo original, y pide la corrección al proveedor cuando corresponde. El agente no corrige ni completa datos por su cuenta.

@@ -1,0 +1,3 @@
+# Evidencia válida de un documento
+
+Los datos de un documento se toman del adjunto del correo (PDF o imagen); el texto del correo solo da contexto. Un documento es válido cuando trae folio, código de proveedor con formato P-### y monto total en pesos, y el proveedor está vigente en el maestro de proveedores. El monto total es el valor final con IVA: si el documento muestra neto, IVA y total, vale el total; si solo dice "$500.000 + IVA", el total no está informado. Si falta un dato, el adjunto es ilegible o el monto del correo no coincide con el del adjunto, el documento no es válido y va a Contingencia. Una decisión de Finanzas recibida por correo no es evidencia válida: debe confirmarse en el formulario interno.

@@ -1,0 +1,189 @@
+{
+  "name": "Calbuco Caso B - Subflujo Recordar a Finanzas",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "id_registro",
+              "type": "number"
+            },
+            {
+              "name": "folio"
+            },
+            {
+              "name": "proveedor"
+            },
+            {
+              "name": "monto_total"
+            },
+            {
+              "name": "fecha_aviso"
+            },
+            {
+              "name": "adjunto_nombre"
+            }
+          ]
+        }
+      },
+      "id": "2d84fbe9-e435-4852-8039-031c23f6b7e8",
+      "name": "Cuando lo llama el principal",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb619e03-fee9-4cba-b003-f42d6d8cced0",
+              "name": "para",
+              "value": "cursoskillnest+finanzas@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "5099adcf-2d0d-43e7-bcc0-7ea54b736f67",
+              "name": "asunto",
+              "value": "=Recordatorio: pendiente #{{ $json.id_registro }} sin decisión",
+              "type": "string"
+            },
+            {
+              "id": "13958287-00b8-4efa-ade8-9ca72f19c66d",
+              "name": "mensaje",
+              "value": "=El documento {{ $json.folio }} del proveedor {{ $json.proveedor }} por ${{ $json.monto_total }} sigue pendiente desde {{ $json.fecha_aviso }}. Documento adjunto: {{ $json.adjunto_nombre || 'sin dato (registro anterior al Avance 2)' }}. Decida en el formulario «Decisión de Finanzas» con el número de registro {{ $json.id_registro }}.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5697e064-8eb5-46ae-bca3-39a357200a7f",
+      "name": "Preparar recordatorio a Finanzas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE aprobaciones\nSET fecha_recordatorio = now(), recordatorios = recordatorios + 1\nWHERE id = $1 AND estado = 'Pendiente'\nRETURNING id, recordatorios, fecha_recordatorio;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id_registro ] }}"
+        }
+      },
+      "id": "45671131-0d8f-43c8-8391-26d6c1f423f1",
+      "name": "Registrar fecha del recordatorio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        528,
+        352
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "d9iiXHPYPsUdncLU",
+          "name": "Calbuco PostgreSQL (laboratorio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Subproceso «Recordar a Finanzas»\n**Entrada:** id_registro, folio, proveedor, monto_total, fecha_aviso y adjunto_nombre (nombre del documento, desde el Avance 2). **Salida:** el registro con la fecha del recordatorio.\n\nEl recordatorio se **envía de verdad** por correo (credencial «Calbuco Gmail SMTP») al alias de Finanzas, con el enlace al formulario.\n\nCredencial Postgres: **Calbuco PostgreSQL (laboratorio)**.",
+        "height": 220,
+        "width": 720,
+        "color": 7
+      },
+      "id": "0aba7c3d-f1a0-4b8d-956a-5b85190045ad",
+      "name": "Nota 1ba3e4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "cursoskillnest@gmail.com",
+        "toEmail": "={{ $('Preparar recordatorio a Finanzas').item.json.para }}",
+        "subject": "={{ $('Preparar recordatorio a Finanzas').item.json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $('Preparar recordatorio a Finanzas').item.json.mensaje + '\\n\\nDecida en el formulario: https://coeditor-undocked-spindle.ngrok-free.dev/form/calbuco-agente-decision-finanzas\\nDatos sintéticos de Distribuidora Calbuco.' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "10fba6f7-ecfd-4903-9b6d-2904a2c47da4",
+      "name": "Enviar recordatorio a Finanzas",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        768,
+        352
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "lkFNJbmgntY0yBkd",
+          "name": "Calbuco Gmail SMTP"
+        }
+      },
+      "webhookId": "253f07cc-6247-4709-95eb-58e79af531ef"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cuando lo llama el principal": {
+      "main": [
+        [
+          {
+            "node": "Preparar recordatorio a Finanzas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar recordatorio a Finanzas": {
+      "main": [
+        [
+          {
+            "node": "Registrar fecha del recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar fecha del recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Enviar recordatorio a Finanzas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "vG8rIMBetDMNSLc2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "0Q39lM1J3tAOkPmp",
+  "tags": []
+}

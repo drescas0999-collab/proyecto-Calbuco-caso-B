@@ -1,0 +1,93 @@
+{
+  "name": "Calbuco Caso B - Subflujo Registrar log",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "caso_id"
+            },
+            {
+              "name": "paso"
+            },
+            {
+              "name": "dato_clave"
+            }
+          ]
+        }
+      },
+      "id": "c776fd85-fc03-4454-aec5-0ba865ba0542",
+      "name": "Cuando lo llama el principal",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO registro_logs (caso_id, paso, dato_clave)\nVALUES ($1, $2, LEFT($3, 500))\nRETURNING caso_id, paso, dato_clave, creado_en;",
+        "options": {
+          "queryReplacement": "={{ [ $json.caso_id, $json.paso, $json.dato_clave ] }}"
+        }
+      },
+      "id": "03e0b8d9-524e-4847-b4d2-ecb847384c33",
+      "name": "Guardar el paso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "d9iiXHPYPsUdncLU",
+          "name": "Calbuco PostgreSQL (laboratorio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Subflujo Registrar log\nRecibe `caso_id`, `paso` y `dato_clave` y guarda una fila en `registro_logs`.\nLo llama el workflow principal después de cada paso que se quiere trazar.",
+        "height": 160,
+        "width": 560,
+        "color": 7
+      },
+      "id": "81a885ea-dede-4079-8c12-7d7393dfdee7",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cuando lo llama el principal": {
+      "main": [
+        [
+          {
+            "node": "Guardar el paso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "vG8rIMBetDMNSLc2"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "Sbf2DKk6MNiEau7O",
+  "tags": []
+}

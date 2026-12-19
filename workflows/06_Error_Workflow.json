@@ -1,0 +1,140 @@
+{
+  "name": "Calbuco Caso B - Error Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "48e3ba39-1335-4be4-9774-c82f74caecd3",
+      "name": "Cuando falla un workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clasifica la falla en una de las 3 categorías de la ruta de error y recupera el caso.\n// El caso es «CB-» + número de ejecución, el mismo identificador que usan aprobaciones y registro_logs.\nconst e = $input.first().json;\nconst ejecucion = String(e.execution?.id ?? '');\nconst mensaje = String(e.execution?.error?.message ?? 'sin mensaje');\nconst descripcion = String(e.execution?.error?.description ?? '');\nconst nodo = String(e.execution?.lastNodeExecuted ?? e.execution?.error?.node?.name ?? '');\nconst flujo = String(e.workflow?.name ?? '');\nconst texto = mensaje + ' ' + descripcion;\n\nlet paso = 'falla no clasificada';\nif (/falla transitoria|429|500|502|503|504|timeout|timed out|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|not able to process|too many requests|no disponible|unavailable/i.test(texto)) {\n  paso = 'falla transitoria';\n} else if (/falla de datos|404|could not be found|no encontrado|no existe|invalid|inválid/i.test(texto)) {\n  paso = 'falla de datos';\n} else if (/decisión del negocio/i.test(texto)) {\n  paso = 'falla de decisión del negocio';\n}\nconst marcado = mensaje.match(/^\\[(CB-\\d+)\\]/);\nreturn [{\n  json: {\n    caso_id: marcado ? marcado[1] : 'CB-' + ejecucion,\n    paso,\n    dato_clave: (flujo + ' / ' + nodo + ': ' + mensaje).slice(0, 480),\n    flujo, nodo, mensaje, ejecucion,\n  },\n}];\n"
+      },
+      "id": "8d9f6901-cb40-4c4b-b74b-c559e3e47cfd",
+      "name": "Clasificar la falla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO registro_logs (caso_id, paso, dato_clave)\nVALUES ($1, $2, $3)\nRETURNING id, caso_id, paso, dato_clave, creado_en;",
+        "options": {
+          "queryReplacement": "={{ [ $json.caso_id, $json.paso, $json.dato_clave ] }}"
+        }
+      },
+      "id": "d6dadbdb-ad38-4b79-b70f-baed17eb736f",
+      "name": "Guardar la falla en el log",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "d9iiXHPYPsUdncLU",
+          "name": "Calbuco PostgreSQL (laboratorio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "cursoskillnest@gmail.com",
+        "toEmail": "cursoskillnest+analista@gmail.com",
+        "subject": "={{ 'Falla en ' + $('Clasificar la falla').first().json.flujo + ': ' + $('Clasificar la falla').first().json.paso + ' (' + $('Clasificar la falla').first().json.caso_id + ')' }}",
+        "emailFormat": "text",
+        "text": "={{ 'Se registró una falla en el workflow del caso B.\\n\\nCaso: ' + $('Clasificar la falla').first().json.caso_id + '\\nCategoría: ' + $('Clasificar la falla').first().json.paso + '\\nWorkflow: ' + $('Clasificar la falla').first().json.flujo + '\\nNodo: ' + $('Clasificar la falla').first().json.nodo + '\\nMensaje: ' + $('Clasificar la falla').first().json.mensaje + '\\nEjecución de n8n: ' + $('Clasificar la falla').first().json.ejecucion + '\\n\\nRevisa el caso en registro_logs y decide el siguiente paso. Datos sintéticos de Distribuidora Calbuco.' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "06328705-9c60-43ee-b285-74333d6f081c",
+      "name": "Avisar a la analista",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "lkFNJbmgntY0yBkd",
+          "name": "Calbuco Gmail SMTP"
+        }
+      },
+      "webhookId": "bab89754-d0ac-4258-86ad-c264e0dce5f2"
+    },
+    {
+      "parameters": {
+        "content": "## Error Workflow del caso B\nRecibe cualquier falla del workflow principal o de sus subflujos.\n\n1. Clasifica la falla: **transitoria** (429, 500, servicio caído), **de datos** (404, dato inválido) o **de decisión del negocio**.\n2. La guarda en `registro_logs` con el mismo `caso_id` del caso (CB-número de ejecución).\n3. Envía un correo real a la analista.",
+        "height": 220,
+        "width": 900,
+        "color": 7
+      },
+      "id": "d496f3a0-a587-417b-a365-1023cb9237c3",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cuando falla un workflow": {
+      "main": [
+        [
+          {
+            "node": "Clasificar la falla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar la falla": {
+      "main": [
+        [
+          {
+            "node": "Guardar la falla en el log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar la falla en el log": {
+      "main": [
+        [
+          {
+            "node": "Avisar a la analista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "vG8rIMBetDMNSLc2",
+  "tags": []
+}

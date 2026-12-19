@@ -1,0 +1,12 @@
+# Secretos y configuración local: nunca al repositorio
+.env
+.env.*
+!.env.example
+ngrok.yml
+
+# Simulador del curso (se copia desde la carpeta del laboratorio)
+api-lab/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
