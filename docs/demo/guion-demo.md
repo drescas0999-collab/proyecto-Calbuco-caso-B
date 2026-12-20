@@ -6,7 +6,7 @@ Duración objetivo: 10 minutos. La falla que se muestra en vivo es **E1, falla t
 
 1. Completar la columna del 21-12 en [`docs/checklist-demo-lista.md`](../checklist-demo-lista.md): `docker ps`, workflows publicados, ngrok `online`, Postman sin token → 403.
 2. Dejar abiertas estas pestañas, en este orden:
-   - la presentación (`docs/presentacion/`, 8 diapositivas con notas del orador);
+   - la presentación (`docs/presentacion/`, 9 diapositivas con notas del orador);
    - n8n en el workflow principal;
    - n8n en *Executions*;
    - Gmail en la bandeja de `cursoskillnest@gmail.com`;
@@ -22,12 +22,12 @@ Duración objetivo: 10 minutos. La falla que se muestra en vivo es **E1, falla t
 | Tiempo | Qué muestro | Qué digo |
 |---|---|---|
 | 0:00 – 1:30 | Diapositivas 1 y 2: portada, problema, AS-IS y TO-BE | 220 pendientes al mes a 10 minutos cada uno; el seguimiento a Finanzas es manual y nadie controla los repetidos. |
-| 1:30 – 3:00 | Diapositiva 3: arquitectura | Webhook protegido por ngrok, base de conocimiento, agente con herramienta del ERP, maestro de proveedores, reglas fijas, PostgreSQL, Error Workflow. |
-| 3:00 – 5:00 | Diapositiva 4. **Camino principal en vivo.** Postman → «Demo F-981». Respuesta 200 con el `caso_id`. En n8n, la ejecución en verde. | El proveedor está vigente y el monto no supera $500.000: queda Aprobado sin que nadie lo toque. Cada paso dejó una fila con el mismo `caso_id`. |
+| 1:30 – 3:00 | Diapositivas 3 y 4: arquitectura y diagrama de la documentación técnica | Webhook protegido por ngrok, base de conocimiento, agente con herramienta del ERP, maestro de proveedores, reglas fijas, PostgreSQL, Error Workflow. |
+| 3:00 – 5:00 | Diapositiva 5. **Camino principal en vivo.** Postman → «Demo F-981». Respuesta 200 con el `caso_id`. En n8n, la ejecución en verde. | El proveedor está vigente y el monto no supera $500.000: queda Aprobado sin que nadie lo toque. Cada paso dejó una fila con el mismo `caso_id`. |
 | 5:00 – 7:00 | **Falla en vivo.** Postman → «Demo F-982 (P-500)». Respuesta 500. En n8n, «Consultar proveedor» con 3 intentos y «Detener: ERP no disponible» en rojo. En *Executions*, la ejecución del Error Workflow en verde. En Gmail, el correo «falla transitoria». En `registro_logs`, la fila de la falla con el mismo `caso_id`. | No escondo la falla: el ERP no respondió y la solución reintentó tres veces, se detuvo sin registrar datos a medias, clasificó la falla como transitoria y avisó a la analista con el caso para reintentar. |
-| 7:00 – 8:00 | Diapositivas 5 y 6: pruebas y ROI | 5 pruebas funcionales y 2 de error, con resultado esperado escrito antes. ROI de 105 % a 12 meses. |
-| 8:00 – 9:00 | Diapositiva 7: retrospectiva | Qué funcionó mejor de lo esperado, qué costó más, qué haría distinto. |
-| 9:00 – 10:00 | Diapositiva 8: roadmap | Tres mejoras ligadas a lo que quedó abierto en el backlog. |
+| 7:00 – 8:00 | Diapositivas 6 y 7: pruebas y ROI | 5 pruebas funcionales y 2 de error, con resultado esperado escrito antes. ROI de 105 % a 12 meses. |
+| 8:00 – 9:00 | Diapositiva 8: retrospectiva | Qué funcionó mejor de lo esperado, qué costó más, qué haría distinto. |
+| 9:00 – 10:00 | Diapositiva 9: roadmap | Tres mejoras ligadas a lo que quedó abierto en el backlog. |
 
 ## Si algo sale mal
 

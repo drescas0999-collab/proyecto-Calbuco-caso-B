@@ -45,7 +45,7 @@ Cada paso deja una fila en `registro_logs` con un `caso_id` (`CB-` + número de 
 
 ## 2. Diagrama de la solución
 
-Diagrama de la arquitectura real, tal como está construida. La fuente editable es [`docs/diagrama/arquitectura.mmd`](docs/diagrama/arquitectura.mmd) y hay una imagen en [`docs/diagrama/arquitectura.png`](docs/diagrama/arquitectura.png).
+Diagrama de la arquitectura real, tal como está construida. La fuente editable es [`docs/diagrama/arquitectura.mmd`](docs/diagrama/arquitectura.mmd). Hay dos imágenes del mismo diagrama: [`arquitectura.png`](docs/diagrama/arquitectura.png), vertical, y [`arquitectura-horizontal.png`](docs/diagrama/arquitectura-horizontal.png), la que usa la presentación.
 
 ```mermaid
 flowchart TD
